@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haris News</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e6df;color:#171717;font-family:Georgia,"Noto Serif Devanagari",serif}
+  header{background:#171717;color:#fff;text-align:center;padding:22px 16px 16px;border-bottom:5px double #c9a85c}
+  header .eyebrow{font:700 11px Arial,sans-serif;letter-spacing:3px;color:#d8c28d}
+  h1{font-size:clamp(30px,7vw,52px);margin:8px 0 4px}
+  header p{margin:0;color:#ddd;font:13px Arial,sans-serif}
+  main{max-width:900px;margin:24px auto;padding:0 14px}
+  .editor{background:#fff;padding:18px;border:1px solid #d2cec5;box-shadow:0 3px 14px #00000010;margin-bottom:22px}
+  .editor h2{margin:0 0 12px;font-size:21px}
+  label{display:block;font:600 13px Arial,sans-serif;margin:12px 0 6px}
+  input[type=text],textarea{width:100%;padding:12px;border:1px solid #bbb;font:16px Arial,sans-serif;border-radius:3px}
+  textarea{min-height:82px;resize:vertical}
+  input[type=file]{width:100%;padding:10px;background:#f6f4ef;border:1px dashed #aaa}
+  button{border:0;background:#171717;color:white;padding:12px 18px;font-weight:700;cursor:pointer;margin-top:12px}
+  button:hover{background:#8c6c2f}
+  .hint{font:12px Arial,sans-serif;color:#666;line-height:1.5}
+  .paper{background:#fff;min-height:280px;padding:22px;border:1px solid #d2cec5;box-shadow:0 4px 18px #00000012}
+  .paper-top{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #222;padding-bottom:8px;font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px}
+  .paper-title{text-align:center;font-size:clamp(28px,6vw,44px);font-weight:bold;margin:12px 0 2px}
+  .rule{border-top:4px double #222;border-bottom:1px solid #222;height:7px;margin-bottom:14px}
+  .lead{text-align:center;font-size:18px;font-weight:bold;margin:0 0 18px}
+  .stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .story{border-top:2px solid #222;padding-top:9px;break-inside:avoid}
+  .story h3{font-size:21px;line-height:1.2;margin:0 0 8px}
+  .story img{width:100%;max-height:330px;object-fit:cover;display:block;margin-bottom:8px}
+  .story p{font-size:15px;line-height:1.55;white-space:pre-wrap;margin:0}
+  .story .date{font:10px Arial,sans-serif;color:#777;margin-bottom:6px}
+  .remove{background:#8d2424;padding:7px 10px;font-size:11px;margin-top:9px}
+  .empty{text-align:center;color:#777;padding:35px 10px;font:14px Arial,sans-serif}
+  .actions{text-align:right;margin-top:12px}
+  footer{text-align:center;color:#777;font:11px Arial,sans-serif;padding:25px}
+  @media(max-width:600px){.stories{grid-template-columns:1fr}.paper{padding:14px}.paper-top{font-size:9px}}
+  @media print{body{background:#fff}.editor,.actions,.remove,footer{display:none!important}main{margin:0;max-width:none;padding:0}.paper{border:0;box-shadow:none;padding:10mm}.story img{max-height:90mm}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">YOUR OWN DIGITAL NEWSPAPER</div>
+  <h1>Haris News</h1>
+  <p>Add photos • Write stories • Create your own newspaper</p>
+</header>
+<main>
+  <section class="editor">
+    <h2>Add a News Story / Photo</h2>
+    <label for="headline">News Headline</label>
+    <input id="headline" type="text" placeholder="Example: Today's special photo">
+    <label for="caption">Text to write below the picture</label>
+    <textarea id="caption" placeholder="Write your news or describe the picture here..."></textarea>
+    <label for="photo">Choose Your Photo</label>
+    <input id="photo" type="file" accept="image/*">
+    <p class="hint">Your photo will appear on this device. Small or medium-sized images work best.</p>
+    <button id="add">Add to Newspaper</button>
+  </section>
+
+  <section class="paper" id="paper">
+    <div class="paper-top"><span>SPECIAL EDITION</span><span id="today"></span><span>YOUR PHOTOS, YOUR NEWS</span></div>
+    <div class="paper-title">Haris News</div>
+    <div class="rule"></div>
+    <p class="lead">Your world, told through pictures and stories</p>
+    <div class="stories" id="stories">
+      <div class="empty" id="empty">No stories yet. Add your first photo and text above.</div>
+    </div>
+  </section>
+  <div class="actions"><button id="print">Print / Save as PDF</button></div>
+</main>
+<footer>This page runs in your browser. Photos are not uploaded to a server.</footer>
+<script>
+const $ = id => document.getElementById(id);
+$('today').textContent = new Date().toLocaleDateString('hi-IN',{day:'numeric',month:'long',year:'numeric'});
+$('add').addEventListener('click',()=>{
+  const file=$('photo').files[0], title=$('headline').value.trim(), caption=$('caption').value.trim();
+  if(!file){alert('Please choose a photo first.');return}
+  if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    $('empty')?.remove();
+    const article=document.createElement('article'); article.className='story';
+    const date=document.createElement('div');date.className='date';date.textContent=new Date().toLocaleDateString('hi-IN');
+    const h=document.createElement('h3');h.textContent=title||'Today's Photo';
+    const img=document.createElement('img');img.src=reader.result;img.alt=title||'Uploaded photo';
+    const p=document.createElement('p');p.textContent=caption||'';
+    const del=document.createElement('button');del.className='remove';del.textContent='Remove Story';del.addEventListener('click',()=>article.remove());
+    article.append(date,h,img,p,del);$('stories').prepend(article);
+    $('headline').value='';$('caption').value='';$('photo').value='';
+  };
+  reader.readAsDataURL(file);
+});
+$('print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
